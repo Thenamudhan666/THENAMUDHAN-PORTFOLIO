@@ -44,13 +44,13 @@ const Contact = () => {
         </p>
 
         <div className="contact-card__links">
-          <a href="mailto:thenamudhan666@gmail.com" className="btn btn-primary">
+          <a href="mailto:thenamudhan24@gmail.com" className="btn btn-primary">
             Send Email <ArrowUpRight size={16} />
           </a>
           <a href="https://github.com/Thenamudhan666" target="_blank" rel="noreferrer" className="btn btn-secondary">
             <GithubIcon size={16} /> GitHub
           </a>
-          <a href="https://linkedin.com/in/thenamudhan" target="_blank" rel="noreferrer" className="btn btn-secondary">
+          <a href="https://www.linkedin.com/in/thenamudhan-s-a4b008326?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noreferrer" className="btn btn-secondary">
             <LinkedinIcon size={16} /> LinkedIn
           </a>
         </div>
