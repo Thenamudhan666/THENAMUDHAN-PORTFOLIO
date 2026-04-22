@@ -1,0 +1,37 @@
+{
+  "project_name": "Skill-Resilience Coach",
+  "selected_track": "Track 1: Practical Task Automation Agent",
+  "agent_goal": "Automatically detect professional skill gaps and provide instant learning resources.",
+  "workflow_steps": [
+    {
+      "step": 1,
+      "agent_action": "Fetch_User_Data",
+      "tool": "GitHub_API",
+      "description": "Analyze recent commits to identify the user's active tech stack."
+    },
+    {
+      "step": 2,
+      "agent_action": "Market_Analysis",
+      "tool": "LinkedIn_Jobs_Search",
+      "description": "Search for top-trending skills for 'AI Architect' roles in 2026."
+    },
+    {
+      "step": 3,
+      "agent_action": "Reasoning_Loop",
+      "tool": "LLM_Logic_Node",
+      "description": "Compare current skills vs market trends to calculate the 'Skill Delta'."
+    },
+    {
+      "step": 4,
+      "agent_action": "Content_Sourcing",
+      "tool": "YouTube_Data_API",
+      "description": "Search for high-rated tutorials under 15 minutes for the identified missing skills."
+    },
+    {
+      "step": 5,
+      "agent_action": "Structured_Recommendation",
+      "tool": "Slack_Webhook",
+      "description": "Deliver a daily 'Resilience Report' with direct links to learning resources."
+    }
+  ]
+}
