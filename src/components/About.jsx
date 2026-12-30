@@ -1,65 +1,47 @@
-import React, { useEffect, useRef } from 'react';
-import { animate, stagger } from 'animejs';
-
-const STATS = [
-  { label: 'PROJECTS BUILT', value: '15+' },
-  { label: 'YEARS CODING', value: '4+' },
-  { label: 'GITHUB REPOS', value: '20+' },
-  { label: 'COFFEE CUPS', value: '∞' }
-];
+import React from 'react';
+import { MapPin, ArrowDownRight } from 'lucide-react';
+import PORTFOLIO_CONFIG from '../data/portfolioConfig';
 
 const About = () => {
-  const sectionRef = useRef(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          animate('.about-reveal', {
-            translateY: [20, 0],
-            opacity: [0, 1],
-            easing: 'easeOutExpo',
-            duration: 1000,
-            delay: stagger(200)
-          });
-          observer.unobserve(entry.target);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
+  const { about, images, identity } = PORTFOLIO_CONFIG;
 
   return (
-    <section id="about" className="section about-section" ref={sectionRef}>
-      <span className="heading-pre about-reveal">01 / about</span>
-      <h2 className="heading-main about-reveal">The Mind Behind the Code</h2>
+    <section id="about" className="about-split" aria-labelledby="about-heading">
+      <div className="about-split__media">
+        <img
+          src={images.aboutPortrait}
+          alt={`Portrait of ${identity.name}`}
+          className="about-split__portrait"
+        />
+      </div>
 
-      <div className="about-grid">
-        <div className="about-reveal">
-          <p className="about-text">
-            I'm a developer who loves turning complex problems into elegant, efficient solutions.
-            Passionate about clean code, system design, and building tools that actually make a difference.
-            Currently exploring the intersections of software engineering and real-world impact.
-          </p>
-          <p className="about-text">
-            My focus is on creating immersive digital experiences that combine high-end design with
-            robust engineering principles. I believe the best code is built with intention and scales beautifully.
-          </p>
-        </div>
+      <div
+        className="about-split__content"
+        style={{ backgroundImage: `url(${images.aboutTextBg})` }}
+      >
+        <div className="about-split__overlay" aria-hidden="true" />
 
-        <div className="about-stats">
-          {STATS.map((stat, idx) => (
-            <div key={idx} className="about-reveal glass-card about-stat-card">
-              <div className="about-stat-value">{stat.value}</div>
-              <div className="about-stat-label">{stat.label}</div>
-            </div>
+        <div className="about-split__body">
+          <h2 id="about-heading" className="about-split__heading">
+            {about.heading}
+          </h2>
+          <div className="section-accent-rule" aria-hidden="true" />
+
+          {about.paragraphs.map((paragraph, index) => (
+            <p key={index} className="about-split__paragraph">
+              {paragraph}
+            </p>
           ))}
+
+          <div className="about-split__relocation">
+            <MapPin size={16} aria-hidden="true" />
+            <span>{about.relocationBadge}</span>
+          </div>
+
+          <a href={about.ctaHref} className="cta-btn cta-btn--orange">
+            <span>{about.ctaLabel}</span>
+            <ArrowDownRight size={17} />
+          </a>
         </div>
       </div>
     </section>

@@ -1,55 +1,131 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Download, Menu, X } from 'lucide-react';
-
-const NAV_ITEMS = ['about', 'skills', 'projects', 'certificates', 'contact'];
+import SignatureLogo from './SignatureLogo';
+import PORTFOLIO_CONFIG from '../data/portfolioConfig';
 
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [resumeNotice, setResumeNotice] = useState('');
+  const noticeTimerRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    let ticking = false;
+
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          setScrolled(window.scrollY > 48);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (noticeTimerRef.current) {
+        clearTimeout(noticeTimerRef.current);
+      }
+    };
   }, []);
 
-  const handleNavClick = () => setMobileOpen(false);
+  const showNotice = (message) => {
+    setResumeNotice(message);
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = setTimeout(() => setResumeNotice(''), 4200);
+  };
+
+  const handleResumeClick = async (event) => {
+    event.preventDefault();
+    setMobileOpen(false);
+    const resumeUrl = PORTFOLIO_CONFIG.identity.resumePath;
+
+    try {
+      const res = await fetch(resumeUrl, { method: 'HEAD' });
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      if (res.ok && contentType.includes('pdf')) {
+        window.open(resumeUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+    } catch {
+      // Fall through to friendly notice
+    }
+
+    showNotice('Resume PDF coming soon — feel free to reach out via the Contact section below!');
+  };
+
+  const handleNavClick = () => {
+    setMobileOpen(false);
+  };
 
   return (
-    <header className={`header${scrolled ? ' header--scrolled' : ''}`}>
-      <div className="header__logo">
-        TN_DEV<span className="header__logo-dot">.</span>
-      </div>
-
-      <button
-        className="header__toggle"
-        onClick={() => setMobileOpen(!mobileOpen)}
-        aria-label="Toggle navigation"
-      >
-        {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-      </button>
-
-      <nav className={`header__nav${mobileOpen ? ' header__nav--open' : ''}`}>
-        {NAV_ITEMS.map((item) => (
+    <>
+      <header className={`site-header${scrolled ? ' site-header--scrolled' : ''}`}>
+        <div className="site-header__inner">
           <a
-            key={item}
-            href={`#${item}`}
-            className="header__link"
+            href="#top"
+            className="site-header__brand"
+            aria-label={`${PORTFOLIO_CONFIG.identity.name} — Back to top`}
             onClick={handleNavClick}
           >
-            {item}
+            <SignatureLogo />
           </a>
-        ))}
 
-        <a
-          href="/resume.pdf"
-          className="btn btn-secondary header__resume"
-        >
-          <Download size={12} />
-          resume
-        </a>
-      </nav>
-    </header>
+          <button
+            type="button"
+            className="site-header__toggle"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+
+          <nav
+            className={`site-header__nav${mobileOpen ? ' site-header__nav--open' : ''}`}
+            aria-label="Primary navigation"
+          >
+            {PORTFOLIO_CONFIG.navigation.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="site-header__link"
+                onClick={handleNavClick}
+              >
+                {item.label}
+              </a>
+            ))}
+
+            <a
+              href={PORTFOLIO_CONFIG.identity.resumePath}
+              onClick={handleResumeClick}
+              className="site-header__resume"
+            >
+              <Download size={14} />
+              <span>Resume</span>
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      {resumeNotice && (
+        <div className="toast-banner" role="status" aria-live="polite">
+          <span>{resumeNotice}</span>
+          <button
+            type="button"
+            className="toast-banner__close"
+            onClick={() => setResumeNotice('')}
+            aria-label="Dismiss notification"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+    </>
   );
 };
 
